@@ -1,0 +1,118 @@
+======================================================================
+  EARLY WARNING SYSTEM FOR CIVIL UNREST
+  Pipeline Execution
+======================================================================
+
+[1/7] Generating synthetic data...
+✓ Synthetic data saved to /home/gamp/projectalpha/output/data/synthetic_data.csv  (11,688 rows)
+      11,688 rows across 8 regions
+
+[2/7] Engineering features...
+  → Rolling features...
+  → Lag features...
+  → Rate of change...
+  → Cross interactions...
+  → Anomaly flags...
+  → Temporal features...
+  → Stress composite...
+  → Dropped 240 rows with NaN (lag/rolling warmup)
+✓ Engineered features saved to /home/gamp/projectalpha/output/data/engineered_features.csv  (11,448 rows, 149 cols)
+      149 features created
+
+[3/7] Running sentiment analysis...
+  → Generated 7,287 texts for North-Central
+  → Generated 7,336 texts for South-East
+  → Generated 7,320 texts for West-Coast
+  → Generated 7,147 texts for East-Highland
+  → Generated 7,335 texts for Capital-Metro
+  → Generated 7,345 texts for Southern-Delta
+  → Generated 7,318 texts for North-West
+  → Generated 7,435 texts for Central-Plateau
+  → Total texts: 58,523
+  ⚠ Transformer failed (No module named 'transformers'), falling back to heuristic
+✓ Sentiment analysis saved to /home/gamp/projectalpha/output/data/sentiment_analysis.csv
+      11,688 daily sentiment records
+
+[4/7] Training XGBoost model...
+  → Preparing data...
+    Train: 9,158 | Test: 2,290
+    Features: 146
+    Protest rate — train: 40.51%, test: 37.90%
+  → Training HistGradientBoosting (Lightweight substitute)...
+  → Evaluating...
+    AUC-ROC: 0.6397
+    F1:      0.4851
+    Prec:    0.5270
+    Recall:  0.4493
+  → Computing permutation importance (this may take a moment)...
+  → Top 10 features:
+    misery_index: 0.0573
+    inflation_rate_rmean_30: 0.0470
+    sentiment_score_lag_14: 0.0363
+    unemployment_rate_rmean_30: 0.0363
+    sentiment_score_rmean_7: 0.0358
+    fuel_price_change_rstd_7: 0.0312
+    fuel_price_change: 0.0298
+    inflation_rate_lag_1: 0.0284
+    temp_anomaly_lag_1: 0.0279
+    temp_anomaly_rmean_30: 0.0251
+✓ Model saved to /home/gamp/projectalpha/output/models/xgboost_model.pkl
+      AUC-ROC: 0.6397
+
+[5/7] Fitting VAR models...
+  → VAR analysis for North-Central...
+    Optimal lag: 2, AIC: -8.31
+  → VAR analysis for South-East...
+    Optimal lag: 2, AIC: -6.62
+  → VAR analysis for West-Coast...
+    Optimal lag: 6, AIC: -6.61
+  → VAR analysis for East-Highland...
+    Optimal lag: 7, AIC: -7.02
+  → VAR analysis for Capital-Metro...
+    Optimal lag: 4, AIC: -6.05
+  → VAR analysis for Southern-Delta...
+    Optimal lag: 5, AIC: -6.29
+  → VAR analysis for North-West...
+    Optimal lag: 2, AIC: -7.36
+  → VAR analysis for Central-Plateau...
+    Optimal lag: 6, AIC: -6.67
+✓ Granger causality results saved (680 tests)
+✓ VAR pipeline completed for 8 regions
+      8 regions analyzed
+
+[6/7] Running causal discovery...
+  → Running causal discovery on combined data...
+    Causal order: protest → unemployment_rate → sentiment_score → fuel_price → inflation_rate → temp_anomaly
+    Edges found: 5
+    Top root causes: sentiment_score (0.00), unemployment_rate (0.00), inflation_rate (-1.00)
+✓ Causal discovery results saved
+      8 regional causal graphs
+
+[7/7] Computing risk scores...
+✓ Risk scores saved to /home/gamp/projectalpha/output/results/risk_scores.csv  (11,448 rows)
+✓ Risk summary saved
+                 mean_risk  max_risk  critical_days  high_days   trend
+region                                                                
+North-Central     0.370967  0.370967              0          0  STABLE
+North-West        0.352799  0.352799              0          0  STABLE
+East-Highland     0.344442  0.344442              0          0  STABLE
+Central-Plateau   0.341714  0.341714              0          0  STABLE
+Capital-Metro     0.333592  0.333592              0          0  STABLE
+South-East        0.319438  0.319438              0          0  STABLE
+West-Coast        0.302343  0.540760              0         16  RISING
+Southern-Delta    0.284303  0.517606              0          1  STABLE
+
+======================================================================
+  PIPELINE COMPLETE
+  Time elapsed: 57.0s
+  Output directory: /home/gamp/projectalpha/output/results
+======================================================================
+
+  Risk Level Distribution:
+    LOW       :    798 (7.0%)
+    MODERATE  : 10,633 (92.9%)
+    HIGH      :     17 (0.1%)
+    CRITICAL  :      0 (0.0%)
+
+  → Launch dashboard: streamlit run dashboard/app.py
+

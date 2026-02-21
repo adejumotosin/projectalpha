@@ -1,0 +1,31 @@
+# Virtual Environment
+.venv/
+venv/
+ENV/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environment variables (Secrets)
+.env
+
+# Large data files and outputs
+output/
+data/ingested/
+data/synthetic_data.csv
+engineered_features.csv
+sentiment_analysis.csv
+
+# IDE settings
+.vscode/
+.pyre_configuration
+pyrightconfig.json
+
+# Streamlit
+.streamlit/
+
+# OS files
+.DS_Store
+Thumbs.db
