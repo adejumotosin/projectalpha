@@ -81,6 +81,7 @@ load_dotenv()
 
 ACLED_EMAIL = os.getenv("ACLED_EMAIL")
 ACLED_KEY = os.getenv("ACLED_KEY")
+ACLED_PASSWORD = os.getenv("ACLED_PASSWORD")
 OPENWEATHER_API_KEY = os.getenv("OPENWEATHER_API_KEY")
 
 # Mapping for demonstration countries

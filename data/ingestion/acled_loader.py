@@ -20,6 +20,29 @@ if str(root) not in sys.path:
 import config
 
 
+def _get_oauth_token() -> Optional[str]:
+    """Fetch access token using user credentials."""
+    if not config.ACLED_EMAIL or not config.ACLED_PASSWORD:
+        return None
+    
+    url = "https://acleddata.com/oauth/token"
+    data = {
+        "username": config.ACLED_EMAIL,
+        "password": config.ACLED_PASSWORD,
+        "grant_type": "password",
+        "client_id": "acled"
+    }
+    
+    try:
+        response = requests.post(url, data=data, timeout=10)
+        response.raise_for_status()
+        token_data = response.json()
+        return token_data.get("access_token")
+    except Exception as e:
+        print(f"  ⚠ ACLED OAuth login failed: {e}")
+        return None
+
+
 def fetch_acled_data(
     country: str,
     start_date: str = config.START_DATE,
@@ -28,27 +51,36 @@ def fetch_acled_data(
 ) -> pd.DataFrame:
     """
     Fetch protest events from ACLED API.
-    Requires ACLED_KEY and ACLED_EMAIL in environment.
+    Supports either ACLED_KEY or Email/Password credentials.
     """
-    if not config.ACLED_KEY or not config.ACLED_EMAIL:
-        print("  ⚠ ACLED credentials missing. Returning empty DataFrame.")
+    if not config.ACLED_EMAIL:
+        print("  ⚠ ACLED_EMAIL missing. Returning empty DataFrame.")
         return pd.DataFrame()
 
-    base_url = "https://api.acleddata.com/acled/read"
-    
-    # Filter for Protests and Riots
+    headers = {}
     params = {
-        "key": config.ACLED_KEY,
-        "email": config.ACLED_EMAIL,
         "country": country,
         "event_date": f"{start_date}|{end_date}",
         "event_date_where": "BETWEEN",
         "event_type": "Protests|Riots",
     }
 
+    # Use static key if available, otherwise fallback to OAuth
+    if config.ACLED_KEY:
+        params["key"] = config.ACLED_KEY
+        params["email"] = config.ACLED_EMAIL
+        base_url = "https://api.acleddata.com/acled/read"
+    else:
+        token = _get_oauth_token()
+        if not token:
+            print("  ⚠ No ACLED_KEY found and OAuth login failed. Returning empty DataFrame.")
+            return pd.DataFrame()
+        headers["Authorization"] = f"Bearer {token}"
+        base_url = "https://acleddata.com/api/acled/read"
+
     print(f"  → Fetching ACLED data for {country}...")
     try:
-        response = requests.get(base_url, params=params)
+        response = requests.get(base_url, params=params, headers=headers)
         response.raise_for_status()
         data = response.json()
 

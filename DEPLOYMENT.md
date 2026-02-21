@@ -20,7 +20,9 @@ The pipeline requires API keys for "Real" mode. In the Streamlit Cloud dashboard
 
 ```toml
 ACLED_EMAIL = "your-email@example.com"
-ACLED_KEY = "your-acled-key"
+# Provide EITHER Key OR Password
+ACLED_KEY = "your-acled-key-if-found"
+ACLED_PASSWORD = "your-acled-password-if-key-not-found"
 OPENWEATHER_API_KEY = "your-key"
 ```
 
